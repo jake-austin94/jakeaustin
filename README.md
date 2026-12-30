@@ -7,4 +7,5 @@ Plain HTML, no build step. Edit a file, commit, and the site updates.
 - `prompts.js`: the prompts; the first six show on the home page
 - `jake.jpg` / `avatar.jpg`: headshot, large and small
 - `buddy.js`: the little blue character on the home page. To remove him, delete its script tag from `index.html`
+- `cards.js`: the home page sections that slide over each other. Delete its script tag from `index.html` to remove them
 - `CNAME`: the custom domain. Do not delete it.
