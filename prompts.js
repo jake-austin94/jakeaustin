@@ -1,4 +1,4 @@
-// Add a prompt: copy a block, change the words. The first six show on the home page.
+// Add a prompt: copy a block, change the words. The first six show on the home page, and only those.
 // "video" is optional: paste a link and a "Watch the video" button appears.
 window.PROMPTS = [
 {title:"Sound like me",about:"Emails in your own voice",colour:"#bee5fc",icon:"pen",video:"",text:`I'm going to paste 10 emails I've sent. Read them and describe how I write: greeting, sign-off, sentence length, words I use a lot and words I never use. Then turn that into a style guide I can paste into any chat, so you draft emails that sound like me. Don't make me sound more formal than I am.
