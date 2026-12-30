@@ -12,6 +12,17 @@ const LOGOS={linkedin:'M4 9h4v12H4zM6 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 6 3zM1
 for(const box of $$('.social'))for(const [k,name] of [['linkedin','LinkedIn'],['instagram','Instagram'],['tiktok','TikTok'],['youtube','YouTube']]){
   const el=document.createElement(S[k]?'a':'span');el.innerHTML=`<svg viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${LOGOS[k]}"/></svg>`;
   el.title=S[k]?name:name+', coming soon';el.setAttribute('aria-label',el.title);if(S[k]){el.href=S[k];el.rel='me noopener'}else el.setAttribute('role','img');box.append(el)}
+// Ask Jake box on the home page: type a question, show Jake's dots, then the tick, then the next question
+const box=$('.f1');
+if(box&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const qs=$$('.ask b',box),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  // each question stays in the page in full, with the untyped part hidden, so the box never changes size
+  const parts=qs.map(b=>{const text=b.textContent,on=document.createElement('u'),off=document.createElement('s');b.replaceChildren(on,off);
+    return{b,on,len:text.length,to(n){on.textContent=text.slice(0,n);off.textContent=text.slice(n)}}});
+  (async()=>{for(let i=0;;i=(i+1)%parts.length){const q=parts[i];
+    box.dataset.s='ask';q.to(0);parts.forEach(x=>x.b.style.visibility=x===q?'visible':'hidden');q.on.className='caret';await wait(600);
+    for(let n=1;n<=q.len;n++){q.to(n);await wait(45+Math.random()*50)}
+    await wait(350);q.on.className='';box.dataset.s='typing';await wait(2000);box.dataset.s='done';await wait(3000)}})()}
 // prompts
 const ICON=n=>$('#i-'+n)?.innerHTML||'',esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PR=window.PROMPTS||[],dlg=$('#prompt');
