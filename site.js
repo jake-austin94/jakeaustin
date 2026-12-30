@@ -28,7 +28,7 @@ const ICON=n=>$('#i-'+n)?.innerHTML||'',esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&am
 const PR=window.PROMPTS||[],dlg=$('#prompt');
 for(const g of $$('.tiles'))g.innerHTML=PR.slice(0,+g.dataset.max||99).map((p,i)=>`<button class="tile" type="button" data-p="${i}" style="--c:${esc(p.colour)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON(p.icon)}</svg><b>${esc(p.title)}</b><span>${esc(p.about)}</span></button>`).join('');
 document.addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(t){const p=PR[t.dataset.p];$('#pTitle').textContent=p.title;$('#pText').textContent=p.text;const v=$('#pVideo');v.hidden=!p.video;if(p.video)v.href=p.video;dlg.showModal()}
-  if(e.target===dlg||e.target.closest('.x'))dlg.close()});
+  if(e.target===dlg||e.target.closest('.x'))dlg?.close()});
 const find=$('#find');if(find)find.addEventListener('input',()=>{const q=find.value.toLowerCase().trim();let n=0;
   $$('.three .tile').forEach((t,i)=>{const p=PR[i];t.hidden=!q.split(/\s+/).every(w=>(p.title+p.about+p.text).toLowerCase().includes(w));n+=!t.hidden});$('#none').hidden=n>0});
 // tool filter
