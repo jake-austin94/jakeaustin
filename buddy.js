@@ -4,9 +4,7 @@
 const TRIP_EVERY=22000   // ms between trips across the screen
 const HOP=[118,74]       // hop length and height in px on a computer; phones use 70% of it
 const still=matchMedia('(prefers-reduced-motion:reduce)')
-const KEY='buddy-hidden'
-let hidden=false;try{hidden=!!sessionStorage.getItem(KEY)}catch{}
-if(!hidden)start()
+start()
 
 function start(){
 const css=document.createElement('style')
@@ -23,6 +21,7 @@ css.textContent=`
 .bot .skin{filter:drop-shadow(0 5px 5px #04285f40)}
 .bot .bye{position:absolute;right:-12px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--line,#ccc);display:grid;place-items:center;opacity:0;transition:opacity .2s}
 .bot .bye::after{content:"";position:absolute;inset:-8px -8px 0 0}
+.bot-back{position:fixed;right:12px;bottom:12px;z-index:9;min-height:44px;padding:8px 18px;border-radius:980px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:var(--text,#111);font-family:inherit;font-weight:600;font-size:1rem;cursor:pointer;box-shadow:0 10px 24px -14px #0006}
 .bot .bye svg{width:12px;height:12px}
 .bot:hover .bye,.bot:focus-within .bye,.bot.ask .bye{opacity:1;pointer-events:auto}
 .bot.move .bye,.bot.peek .bye,.bot.dance .bye{opacity:0;pointer-events:none}
@@ -72,7 +71,7 @@ document.body.append(el)
 
 const body=el.querySelector('.body'),art=body.querySelector('svg'),shade=el.querySelector('.shade'),face=el.querySelector('.face'),glint=el.querySelector('.glint')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
-let x=-120,y=0,busy=false,dancing=0,n=0,side=1,mouse=null,gone=false,askTimer
+let x=-120,y=0,busy=false,off=new AbortController(),dancing=0,n=0,side=1,mouse=null,gone=false,askTimer
 const w=()=>el.offsetWidth,vw=()=>document.documentElement.clientWidth
 const edge=s=>s>0?vw()-w()-12:12
 
@@ -166,15 +165,22 @@ async function dance(){
 // pointerdown, because he may have moved on by the time the button comes back up
 body.addEventListener('pointerdown',e=>{if(e.button===0&&e.pointerType!=='touch')dance()})
 body.addEventListener('click',dance)
-el.querySelector('.bye').addEventListener('click',()=>{gone=true;try{sessionStorage.setItem(KEY,1)}catch{};el.remove();css.remove()})
+// hiding lasts until the page is next loaded, and nothing is stored. A small button offers him back straight away.
+el.querySelector('.bye').addEventListener('click',()=>{
+  gone=true;off.abort();el.remove()
+  const back=document.createElement('button');back.type='button';back.className='bot-back';back.textContent='Bring him back'
+  document.body.append(back);back.focus({preventScroll:true})
+  const t=setTimeout(()=>{back.remove();css.remove()},10000)
+  back.addEventListener('click',()=>{clearTimeout(t);back.remove();css.remove();start()})
+})
 
-for(const t of['pointermove','pointerdown'])addEventListener(t,e=>{mouse=[e.clientX,e.clientY];if(!busy||dancing)look()},{passive:true})
+for(const t of['pointermove','pointerdown'])addEventListener(t,e=>{mouse=[e.clientX,e.clientY];if(!busy||dancing)look()},{passive:true,signal:off.signal})
 let scroller
 addEventListener('scroll',()=>{if(gone)return;pass();clearTimeout(scroller);scroller=setTimeout(()=>run(async()=>{
   if(!el.classList.contains('peek')&&!covers(x))return
   await settle(x+w()/2>vw()/2?1:-1)
-}),350)},{passive:true})
-addEventListener('resize',()=>{clearTimeout(scroller);scroller=setTimeout(()=>run(()=>settle(x+w()/2>vw()/2?1:-1,false)),200)})
+}),350)},{passive:true,signal:off.signal})
+addEventListener('resize',()=>{clearTimeout(scroller);scroller=setTimeout(()=>run(()=>settle(x+w()/2>vw()/2?1:-1,false)),200)},{signal:off.signal})
 
 let last=performance.now()
 const timer=setInterval(()=>{
