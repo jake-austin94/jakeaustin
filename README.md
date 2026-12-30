@@ -6,4 +6,5 @@ Plain HTML, no build step. Edit a file, commit, and the site updates.
 - `video-list.js`: the videos page. Paste in a TikTok or Instagram link and a title for each video
 - `prompts.js`: the prompts; the first six show on the home page
 - `jake.jpg` / `avatar.jpg`: headshot, large and small
+- `buddy.js`: the little blue character on the home page. To remove him, delete its script tag from `index.html`
 - `CNAME`: the custom domain. Do not delete it.
