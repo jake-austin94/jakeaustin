@@ -98,8 +98,9 @@ function covers(px,peek){
   }
   return worst
 }
-// over a small control, clicks go through him to it; a big card has plenty of room left, so there he takes the click
+// standing over a small control, clicks go through him to it; a big card has room left, and mid-hop people are aiming at him, so there he takes the click
 function pass(){
+  if(el.classList.contains('move'))return el.classList.remove('pass')
   const r=el.getBoundingClientRect(),W=w(),top=el.classList.contains('peek')?innerHeight-W*.53:r.top
   let through=false
   for(let i=0;i<=3;i++)for(let j=0;j<=3;j++){
