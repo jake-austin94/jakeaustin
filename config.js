@@ -1,6 +1,6 @@
 // Fill these in. An empty social shows greyed out; a filled one becomes a link.
 window.SITE = {
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/jake-austin-%F0%9F%92%BB-0a4064233/",
   instagram: "https://www.instagram.com/jakeaustin.co.uk",
   tiktok: "https://www.tiktok.com/@jakeaustin.co.uk",
   youtube: "",
