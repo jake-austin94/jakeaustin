@@ -5,5 +5,6 @@ window.SITE = {
   tiktok: "https://www.tiktok.com/@jakeaustin.co.uk",
   x: "https://x.com/jakeaustincouk",
   youtube: "https://www.youtube.com/@jakeaustincouk",
+  threads: "https://www.threads.com/@jakeaustin.co.uk",
   formEndpoint: ""    // Web address (for example an n8n webhook) that both forms post JSON to.
 };
