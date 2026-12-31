@@ -4,6 +4,6 @@ window.SITE = {
   instagram: "https://www.instagram.com/jakeaustin.co.uk",
   tiktok: "https://www.tiktok.com/@jakeaustin.co.uk",
   x: "https://x.com/jakeaustincouk",
-  youtube: "",
+  youtube: "https://www.youtube.com/@jakeaustincouk",
   formEndpoint: ""    // Web address (for example an n8n webhook) that both forms post JSON to.
 };
