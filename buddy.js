@@ -1,4 +1,4 @@
-/* The little blue character. Hops across the bottom of the screen, watches the pointer and dances when clicked.
+/* Oscar, the little blue character. Hops across the bottom of the screen, watches the pointer and dances when clicked.
    Everything it needs is in this file: to remove it, delete the buddy.js script tag from the pages. */
 {
 const TRIP_EVERY=22000   // ms between trips across the screen
@@ -14,7 +14,7 @@ css.textContent=`
 .bot button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .bot .body{position:absolute;inset:0;pointer-events:auto;transition:translate .35s cubic-bezier(.3,1.4,.5,1)}
 .bot.pass .body,.bot.pass .bye{pointer-events:none}
-.bot.peek .body{translate:0 56%}.bot.peek .shade{opacity:0!important}
+.bot.peek .body{translate:0 56%}.bot.duck .body{translate:0 130%;pointer-events:none;transition:translate .14s ease-in}.bot.duck .shade,.bot.duck .bye{opacity:0!important}.bot.peek .shade{opacity:0!important}
 .bot .body:focus-visible,.bot .bye:focus-visible{outline:2px solid var(--accent,#0976db);outline-offset:2px;border-radius:16px}
 .bot svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 97%}
 .bot .shade{position:absolute;left:4%;right:4%;bottom:-3px;height:15px;border-radius:50%;background:radial-gradient(closest-side,light-dark(#04285fb3,#000c),light-dark(#04285f59,#0007) 55%,#0000)}
@@ -49,7 +49,7 @@ css.textContent=`
 document.head.append(css)
 
 const el=document.createElement('div');el.className='bot'
-el.innerHTML=`<span class="shade"></span><button class="body" type="button" aria-label="Make the little blue character dance"><svg viewBox="0 0 100 120" aria-hidden="true">
+el.innerHTML=`<span class="shade"></span><button class="body" type="button" aria-label="Make Oscar dance"><svg viewBox="0 0 100 120" aria-hidden="true">
 <defs><radialGradient id="botA" gradientUnits="userSpaceOnUse" cx="33" cy="36" r="92"><stop stop-color="#72cffa"/><stop offset=".28" stop-color="#4abafa"/><stop offset=".55" stop-color="#2da7fa"/><stop offset=".8" stop-color="#148fed"/><stop offset="1" stop-color="#047de6"/></radialGradient>
 <linearGradient id="botB" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <filter id="botS" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="160"><feGaussianBlur stdDeviation="3.200"/></filter><filter id="botT" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="160"><feGaussianBlur stdDeviation=".7"/></filter>
@@ -66,12 +66,12 @@ el.innerHTML=`<span class="shade"></span><button class="body" type="button" aria
 <path d="M20 66C13 76 11 86 13 97 15 103 21 102 20 96 19 86 21 78 26 70 28 64 23 61 20 66Z" fill="#fff" opacity=".6" filter="url(#botT)"/></g>
 <g class="face"><g class="lid"><g fill="#0b0f18"><ellipse cx="36" cy="43" rx="7" ry="7.600"/><ellipse cx="64" cy="43" rx="7" ry="7.600"/></g><g class="glint" fill="#fff"><circle cx="36" cy="42" r="2.900"/><circle cx="64" cy="42" r="2.900"/></g></g>
 <g class="joy" fill="none" stroke="#0b0f18" stroke-width="3.600" stroke-linecap="round"><path d="M29 46q7-10 14 0"/><path d="M57 46q7-10 14 0"/></g><path d="M44 50.500Q50 57 56 50.500" fill="none" stroke="#0b0f18" stroke-width="2.800" stroke-linecap="round"/></g></g></svg></button>
-<button class="bye" type="button" aria-label="Hide the little blue character"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>`
+<button class="bye" type="button" aria-label="Hide Oscar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>`
 document.body.append(el)
 
 const body=el.querySelector('.body'),art=body.querySelector('svg'),shade=el.querySelector('.shade'),face=el.querySelector('.face'),glint=el.querySelector('.glint')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
-let x=-120,y=0,busy=false,off=new AbortController(),dancing=0,n=0,side=1,mouse=null,gone=false,askTimer
+let x=-120,y=0,busy=false,dive=false,scrolled=0,off=new AbortController(),dancing=0,n=0,side=1,mouse=null,gone=false,askTimer
 const w=()=>el.offsetWidth,vw=()=>document.documentElement.clientWidth
 const edge=s=>s>0?vw()-w()-12:12
 
@@ -108,9 +108,32 @@ function pass(){
   }
   el.classList.toggle('pass',through)
 }
+// The strip of screen that the social icons take up near the bottom, with room for his arms, or null when none are showing there.
+// He never stands in it or hops through it.
+function icons(){
+  const W=w(),top=innerHeight-W*2.3
+  let a=1/0,b=-1/0
+  for(const i of document.querySelectorAll('.social>*')){
+    const r=i.getBoundingClientRect()
+    if(!r.width||r.bottom<top||r.top>innerHeight)continue
+    // one that a sliding card has covered doesn't count
+    const e=document.elementsFromPoint(r.left+r.width/2,Math.max(1,Math.min(innerHeight-2,r.top+r.height/2))).find(e=>!el.contains(e))
+    if(e&&!i.contains(e))continue
+    a=Math.min(a,r.left);b=Math.max(b,r.right)
+  }
+  const pad=W*(W<70?.2:.32)
+  return b>a?[a-pad,b+pad]:null
+}
+const crosses=(z,a,b)=>z&&Math.min(a,b)<z[1]-1&&Math.max(a,b)+w()>z[0]+1
+// how far he can roam: all the way across, or the room on his side of the icons, or null when there is none
+function range(z){
+  if(!z)return[12,edge(1)]
+  const l=[4,z[0]-w()],r=[z[1],vw()-w()-4]
+  return(x+w()/2<(z[0]+z[1])/2?[l,r]:[r,l]).find(q=>q[1]>=q[0])||null
+}
 // the clear spot nearest to the side he is heading for, or null when there is none
-function spot(s){
-  const a=edge(s),span=Math.min(vw()-w()-24,520)
+function spot(s,[lo,hi]){
+  const a=s>0?hi:lo,span=Math.min(hi-lo,520)
   for(let d=0;d<=span;d+=24)if(!covers(a-s*d))return a-s*d
   return null
 }
@@ -131,20 +154,34 @@ async function travel(to){
   if(Math.abs(to-x)<4)return
   el.classList.remove('peek','ask');el.classList.add('move')
   const k=w()<70?.7:1
-  while(Math.abs(to-x)>4&&!dancing&&!gone){
+  while(Math.abs(to-x)>4&&!dancing&&!gone&&!dive){
     side=Math.sign(to-x)
     const left=Math.ceil(Math.abs(to-x)/(HOP[0]*k)-.15),near=Math.max(1,left)
     await hop(x+(to-x)/near,HOP[1]*k*(.8+Math.random()*.4))
   }
-  if(!dancing&&!gone)await jiggle()
+  if(!dancing&&!gone&&!dive)await jiggle()
   el.classList.remove('move');squash(1,1)
 }
 // go to a side, then stand in a clear spot or duck down and peek over the edge
 async function settle(s,move=true){
-  const free=spot(s),to=free??edge(s)
+  const z=icons(),r=range(z),to=r&&(spot(s,r)??(s>0?r[1]:r[0]))
+  if(!r||dive||el.classList.contains('duck')||crosses(z,x,to))return resurface(s)
   if(still.matches||!move){x=to}else await travel(to)
   if(dancing||gone)return
-  el.classList.toggle('peek',covers(x)>0);place();pass()
+  if(dive)return resurface(s)
+  stand()
+}
+function stand(){el.classList.toggle('peek',covers(x)>0);place();pass()}
+// the icons are in his way: he drops out of sight and pops up somewhere clear of them, once the page is still
+async function resurface(s){
+  dancing||el.classList.remove('peek','ask')
+  el.classList.add('duck');await wait(220)
+  while(!gone&&performance.now()-scrolled<300)await wait(60)
+  if(gone)return
+  dive=false;squash(1,1);y=0
+  const r=range(icons())
+  if(!r)return            // no room yet, so he stays down until the page moves again
+  x=spot(s,r)??(s>0?r[1]:r[0]);stand();el.classList.remove('duck')
 }
 async function run(f){if(busy||gone)return;busy=true;try{await f()}finally{busy=false}}
 
@@ -168,7 +205,7 @@ body.addEventListener('click',dance)
 // hiding lasts until the page is next loaded, and nothing is stored. A small button offers him back straight away.
 el.querySelector('.bye').addEventListener('click',()=>{
   gone=true;off.abort();el.remove()
-  const back=document.createElement('button');back.type='button';back.className='bot-back';back.textContent='Bring him back'
+  const back=document.createElement('button');back.type='button';back.className='bot-back';back.textContent='Bring Oscar back'
   document.body.append(back);back.focus({preventScroll:true})
   const t=setTimeout(()=>{back.remove();css.remove()},10000)
   back.addEventListener('click',()=>{clearTimeout(t);back.remove();css.remove();start()})
@@ -176,8 +213,8 @@ el.querySelector('.bye').addEventListener('click',()=>{
 
 for(const t of['pointermove','pointerdown'])addEventListener(t,e=>{mouse=[e.clientX,e.clientY];if(!busy||dancing)look()},{passive:true,signal:off.signal})
 let scroller
-addEventListener('scroll',()=>{if(gone)return;pass();clearTimeout(scroller);scroller=setTimeout(()=>run(async()=>{
-  if(!el.classList.contains('peek')&&!covers(x))return
+addEventListener('scroll',()=>{if(gone)return;scrolled=performance.now();if(!dive&&crosses(icons(),x,x)){dive=true;el.classList.add('duck')}pass();clearTimeout(scroller);scroller=setTimeout(()=>run(async()=>{
+  if(!dive&&!el.matches('.peek,.duck')&&!covers(x)&&!crosses(icons(),x,x))return
   await settle(x+w()/2>vw()/2?1:-1)
 }),350)},{passive:true,signal:off.signal})
 addEventListener('resize',()=>{clearTimeout(scroller);scroller=setTimeout(()=>run(()=>settle(x+w()/2>vw()/2?1:-1,false)),200)},{signal:off.signal})
@@ -190,6 +227,10 @@ const timer=setInterval(()=>{
   last=performance.now();run(()=>settle(x+w()/2>vw()/2?-1:1))
 },1000)
 
-if(still.matches)settle(1);else{x=-w()-10;place();setTimeout(()=>run(()=>settle(1)),900)}
+if(still.matches)settle(1);else{
+  x=-w()-10;place()
+  // he comes in from the left, or from the right when the icons are in the way
+  setTimeout(()=>run(()=>{const z=icons();if(!z)return settle(1);x=vw()+10;place();return settle(-1)}),900)
+}
 }
 }
